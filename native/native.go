@@ -15,6 +15,13 @@ var (
 		width, height, components, precision *int32,
 		isSigned *int32,
 	) int32
+	encodeFn func(
+		src unsafe.Pointer, srcLen int32,
+		columns, rows, samplesPerPixel, bitsStored, isSigned, colourspace, useMCT int32,
+		compressionRatios unsafe.Pointer, nrRates int32,
+		codec int32,
+		output *unsafe.Pointer, outputLen *int32,
+	) int32
 	getParamsFn func(
 		data unsafe.Pointer, dataLen int32, codec int32,
 		width, height, components, precision *int32,
@@ -51,6 +58,7 @@ func init() {
 		panic("goopenjpeg: failed to load native library: " + err.Error())
 	}
 	purego.RegisterLibFunc(&decodeFn, uintptr(handle), "goopenjpeg_decode")
+	purego.RegisterLibFunc(&encodeFn, uintptr(handle), "goopenjpeg_encode")
 	purego.RegisterLibFunc(&getParamsFn, uintptr(handle), "goopenjpeg_get_parameters")
 	purego.RegisterLibFunc(&versionFn, uintptr(handle), "goopenjpeg_version")
 	purego.RegisterLibFunc(&freeFn, uintptr(handle), "goopenjpeg_free")
