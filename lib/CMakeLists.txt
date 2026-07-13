@@ -29,7 +29,9 @@ file(GLOB LCMS2_SOURCES ${OPENJPEG_DIR}/thirdparty/liblcms2/src/*.c)
 
 add_library(goopenjpeg SHARED
     ${INTERFACE_DIR}/memstream.c
+    ${INTERFACE_DIR}/outstream.c
     ${INTERFACE_DIR}/j2k_decode.c
+    ${INTERFACE_DIR}/j2k_encode.c
     ${INTERFACE_DIR}/color.c
     ${LCMS2_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/capi/goopenjpeg.c

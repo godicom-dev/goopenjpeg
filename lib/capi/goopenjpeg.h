@@ -49,6 +49,23 @@ GOOPENJPEG_EXPORT int goopenjpeg_decode(
     int* is_signed
 );
 
+GOOPENJPEG_EXPORT int goopenjpeg_encode(
+    const unsigned char* src,
+    int src_len,
+    int columns,
+    int rows,
+    int samples_per_pixel,
+    int bits_stored,
+    int is_signed,
+    int colourspace,
+    int use_mct,
+    const double* compression_ratios,
+    int nr_ratios,
+    int codec,
+    unsigned char** output,
+    int* output_len
+);
+
 GOOPENJPEG_EXPORT void goopenjpeg_free(unsigned char* p);
 
 #ifdef __cplusplus

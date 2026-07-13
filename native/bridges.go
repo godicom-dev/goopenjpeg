@@ -1,6 +1,9 @@
 package native
 
-import "unsafe"
+import (
+	"runtime"
+	"unsafe"
+)
 
 type DecodeResult struct {
 	Output      []byte
@@ -118,4 +121,75 @@ func Version() (string, error) {
 		n++
 	}
 	return string(buf[:n]), nil
+}
+
+// EncodeOptions configures JPEG 2000 encoding.
+type EncodeOptions struct {
+	Columns         int
+	Rows            int
+	SamplesPerPixel int
+	BitsStored      int
+	IsSigned        bool
+	ColourSpace     int
+	UseMCT          bool
+	Codec           int
+	// CompressionRatios empty => lossless.
+	CompressionRatios []float64
+}
+
+func Encode(src []byte, opts EncodeOptions) ([]byte, error) {
+	if len(src) == 0 {
+		return nil, errEmptyInput
+	}
+	if opts.Columns <= 0 || opts.Rows <= 0 || opts.SamplesPerPixel <= 0 || opts.BitsStored <= 0 {
+		return nil, errWithCode("Encode()", -1)
+	}
+
+	var ratiosPtr unsafe.Pointer
+	var nrRates int32
+	var ratios []float64
+	if len(opts.CompressionRatios) > 0 {
+		ratios = append([]float64(nil), opts.CompressionRatios...)
+		ratiosPtr = unsafe.Pointer(&ratios[0])
+		nrRates = int32(len(ratios))
+	}
+
+	var outputPtr unsafe.Pointer
+	var outputLen int32
+	isSigned := int32(0)
+	if opts.IsSigned {
+		isSigned = 1
+	}
+	useMCT := int32(0)
+	if opts.UseMCT {
+		useMCT = 1
+	}
+
+	code := encodeFn(
+		unsafe.Pointer(&src[0]),
+		int32(len(src)),
+		int32(opts.Columns),
+		int32(opts.Rows),
+		int32(opts.SamplesPerPixel),
+		int32(opts.BitsStored),
+		isSigned,
+		int32(opts.ColourSpace),
+		useMCT,
+		ratiosPtr,
+		nrRates,
+		int32(opts.Codec),
+		&outputPtr,
+		&outputLen,
+	)
+	runtime.KeepAlive(ratios)
+	if code != 0 {
+		return nil, errWithCode("Encode()", code)
+	}
+	if outputPtr == nil || outputLen == 0 {
+		return nil, errEmptyOutput
+	}
+	out := make([]byte, outputLen)
+	copy(out, unsafe.Slice((*byte)(outputPtr), outputLen))
+	freeFn(outputPtr)
+	return out, nil
 }

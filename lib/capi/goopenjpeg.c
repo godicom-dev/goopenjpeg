@@ -1,6 +1,7 @@
 #include "goopenjpeg.h"
 
 #include "../interface/j2k_decode.h"
+#include "../interface/j2k_encode.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -117,6 +118,68 @@ GOOPENJPEG_EXPORT int goopenjpeg_decode(
     *components = (int)param.nr_components;
     *precision = (int)param.precision;
     *is_signed = (int)param.is_signed;
+    return GOOPENJPEG_OK;
+}
+
+GOOPENJPEG_EXPORT int goopenjpeg_encode(
+    const unsigned char* src,
+    int src_len,
+    int columns,
+    int rows,
+    int samples_per_pixel,
+    int bits_stored,
+    int is_signed,
+    int colourspace,
+    int use_mct,
+    const double* compression_ratios,
+    int nr_ratios,
+    int codec,
+    unsigned char** output,
+    int* output_len)
+{
+    if (src == NULL || src_len <= 0 || output == NULL || output_len == NULL
+        || columns <= 0 || rows <= 0 || samples_per_pixel <= 0 || bits_stored <= 0) {
+        return GOOPENJPEG_ERR_PARAM;
+    }
+
+    *output = NULL;
+    *output_len = 0;
+
+    unsigned char* out_buf = NULL;
+    size_t out_size = 0;
+    const double* ratios = NULL;
+    unsigned int n_ratios = 0;
+    if (compression_ratios != NULL && nr_ratios > 0) {
+        ratios = compression_ratios;
+        n_ratios = (unsigned int)nr_ratios;
+    }
+
+    const int code = j2k_encode(
+        src,
+        (size_t)src_len,
+        (unsigned int)columns,
+        (unsigned int)rows,
+        (unsigned int)samples_per_pixel,
+        (unsigned int)bits_stored,
+        (unsigned int)(is_signed ? 1 : 0),
+        (unsigned int)colourspace,
+        (unsigned int)(use_mct ? 1 : 0),
+        ratios,
+        n_ratios,
+        codec,
+        &out_buf,
+        &out_size
+    );
+    if (code != 0) {
+        return code > 0 ? -code : GOOPENJPEG_ERR_DECODE;
+    }
+    if (out_buf == NULL || out_size == 0) {
+        free(out_buf);
+        return GOOPENJPEG_ERR_DECODE;
+    }
+
+    *output = out_buf;
+    *output_len = (int)out_size;
     return GOOPENJPEG_OK;
 }
 

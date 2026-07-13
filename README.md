@@ -12,10 +12,10 @@ Aligned with [pylibjpeg-openjpeg](https://github.com/pydicom/pylibjpeg-openjpeg)
 
 ## Status
 
-**Phase 1 (current):** decode API + CI native builds.
+**Phase 2 (current):** decode + encode API.
 
-- Done: `DecodeImage`, `GetImageParameters`, `DecodePixelData`, purego loader
-- Next: compliance tests, `encode` API (Phase 2)
+- Done: `DecodeImage`, `GetImageParameters`, `DecodePixelData`, `Encode` / `EncodePixelData`, purego loader
+- Encode: JPEG 2000 lossless (default) and lossy via compression ratios; J2K / JP2 containers
 
 ## Installation
 
@@ -101,6 +101,16 @@ _, err = goopenjpeg.DecodePixelData(j2kFrame, goopenjpeg.PixelDataOptions{
 })
 ```
 
+### Encode a frame (lossless J2K)
+
+```go
+enc, err := goopenjpeg.Encode(pixels, goopenjpeg.EncodeOptions{
+    Columns: 512, Rows: 512, SamplesPerPixel: 1, BitsStored: 16,
+    ColourSpace: goopenjpeg.ColourGray,
+    Codec:       goopenjpeg.CodecJ2K,
+})
+```
+
 ### Accessing pixels
 
 ```go
@@ -123,6 +133,8 @@ ver, err := goopenjpeg.OpenJPEGVersion() // e.g. "2.5.4"
 func DecodeImage(stream any, codec Codec) (*Image, error)
 func GetImageParameters(stream any, codec Codec) (*Params, error)
 func DecodePixelData(src []byte, opts PixelDataOptions) ([]byte, error)
+func Encode(src []byte, opts EncodeOptions) ([]byte, error)
+func EncodePixelData(src []byte, opts PixelDataOptions, frame EncodeOptions) ([]byte, error)
 func OpenJPEGVersion() (string, error)
 
 func Decode(data []byte) (*Image, error)              // CodecJ2K shorthand
