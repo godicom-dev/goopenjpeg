@@ -21,6 +21,7 @@ extern "C" {
 #define GOOPENJPEG_CODEC_J2K 0
 #define GOOPENJPEG_CODEC_JPT 1
 #define GOOPENJPEG_CODEC_JP2 2
+#define GOOPENJPEG_CODEC_HTJ2K 3
 
 GOOPENJPEG_EXPORT int goopenjpeg_version(char* buf, int buf_len);
 
@@ -62,6 +63,7 @@ GOOPENJPEG_EXPORT int goopenjpeg_encode(
     const double* compression_ratios,
     int nr_ratios,
     int codec,
+    int progression_order,
     unsigned char** output,
     int* output_len
 );

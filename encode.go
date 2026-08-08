@@ -26,6 +26,8 @@ type EncodeOptions struct {
 	ColourSpace     int
 	UseMCT          bool
 	Codec           Codec
+	// ProgressionOrder applies to HTJ2K encode (.201 LRCP, .202 RPCL).
+	ProgressionOrder ProgressionOrder
 	// CompressionRatios empty => lossless (DWT 5-3).
 	CompressionRatios []float64
 }
@@ -50,6 +52,7 @@ func Encode(src []byte, opts EncodeOptions) ([]byte, error) {
 		ColourSpace:       opts.ColourSpace,
 		UseMCT:            opts.UseMCT,
 		Codec:             int(opts.Codec),
+		ProgressionOrder:  int(opts.ProgressionOrder),
 		CompressionRatios: opts.CompressionRatios,
 	})
 }

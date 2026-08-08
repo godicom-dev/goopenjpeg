@@ -19,7 +19,7 @@ var (
 		src unsafe.Pointer, srcLen int32,
 		columns, rows, samplesPerPixel, bitsStored, isSigned, colourspace, useMCT int32,
 		compressionRatios unsafe.Pointer, nrRates int32,
-		codec int32,
+		codec int32, progressionOrder int32,
 		output *unsafe.Pointer, outputLen *int32,
 	) int32
 	getParamsFn func(

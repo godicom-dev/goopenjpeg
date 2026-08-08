@@ -4,3 +4,6 @@
 [submodule "ref/pylibjpeg-openjpeg"]
 	path = ref/pylibjpeg-openjpeg
 	url = https://github.com/pydicom/pylibjpeg-openjpeg
+[submodule "lib/openjph"]
+	path = lib/openjph
+	url = https://github.com/aous72/OpenJPH.git

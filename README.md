@@ -15,7 +15,7 @@ Aligned with [pylibjpeg-openjpeg](https://github.com/pydicom/pylibjpeg-openjpeg)
 **Phase 2 (current):** decode + encode API.
 
 - Done: `DecodeImage`, `GetImageParameters`, `DecodePixelData`, `Encode` / `EncodePixelData`, purego loader
-- Encode: JPEG 2000 lossless (default) and lossy via compression ratios; J2K / JP2 containers
+- Encode: JPEG 2000 lossless (default) and lossy via compression ratios; HTJ2K (.201–.203) via [OpenJPH](https://github.com/aous72/OpenJPH); J2K / JP2 containers
 
 ## Installation
 
@@ -101,6 +101,32 @@ _, err = goopenjpeg.DecodePixelData(j2kFrame, goopenjpeg.PixelDataOptions{
 })
 ```
 
+### Encode HTJ2K (.201–.203)
+
+OpenJPEG decodes HTJ2K but does not encode it; encoding uses embedded OpenJPH.
+
+```go
+// .201 HTJ2K Lossless (LRCP)
+enc, err := goopenjpeg.Encode(pixels, goopenjpeg.EncodeOptions{
+    Columns: 512, Rows: 512, SamplesPerPixel: 1, BitsStored: 8,
+    ColourSpace: goopenjpeg.ColourGray,
+    Codec: goopenjpeg.CodecHTJ2K,
+    ProgressionOrder: goopenjpeg.ProgressionLRCP,
+})
+
+// .202 HTJ2K Lossless RPCL
+enc, err := goopenjpeg.Encode(pixels, goopenjpeg.EncodeOptions{
+    // ...
+    ProgressionOrder: goopenjpeg.ProgressionRPCL,
+})
+
+// .203 HTJ2K (lossy)
+enc, err := goopenjpeg.Encode(pixels, goopenjpeg.EncodeOptions{
+    // ...
+    CompressionRatios: []float64{10},
+})
+```
+
 ### Encode a frame (lossless J2K)
 
 ```go
@@ -155,7 +181,8 @@ func GetParameters(data []byte) (*Params, error)
 goopenjpeg/           # public Go API
 native/               # purego + go:embed prebuilt libs
 lib/
-  openjpeg/           # submodule → uclouvain/openjpeg
+  openjpeg/           # submodule → uclouvain/openjpeg (decode + J2K encode)
+  openjph/            # submodule → aous72/OpenJPH (HTJ2K encode)
   interface/          # decode glue (from pylibjpeg-openjpeg, memory streams)
   capi/               # C ABI for purego
 ref/pylibjpeg-openjpeg/

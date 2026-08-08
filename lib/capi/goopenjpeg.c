@@ -2,6 +2,7 @@
 
 #include "../interface/j2k_decode.h"
 #include "../interface/j2k_encode.h"
+#include "../interface/htj2k_encode.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -134,6 +135,7 @@ GOOPENJPEG_EXPORT int goopenjpeg_encode(
     const double* compression_ratios,
     int nr_ratios,
     int codec,
+    int progression_order,
     unsigned char** output,
     int* output_len)
 {
@@ -154,22 +156,41 @@ GOOPENJPEG_EXPORT int goopenjpeg_encode(
         n_ratios = (unsigned int)nr_ratios;
     }
 
-    const int code = j2k_encode(
-        src,
-        (size_t)src_len,
-        (unsigned int)columns,
-        (unsigned int)rows,
-        (unsigned int)samples_per_pixel,
-        (unsigned int)bits_stored,
-        (unsigned int)(is_signed ? 1 : 0),
-        (unsigned int)colourspace,
-        (unsigned int)(use_mct ? 1 : 0),
-        ratios,
-        n_ratios,
-        codec,
-        &out_buf,
-        &out_size
-    );
+    int code;
+    if (codec == GOOPENJPEG_CODEC_HTJ2K) {
+        code = htj2k_encode(
+            src,
+            (size_t)src_len,
+            (unsigned int)columns,
+            (unsigned int)rows,
+            (unsigned int)samples_per_pixel,
+            (unsigned int)bits_stored,
+            (unsigned int)(is_signed ? 1 : 0),
+            (unsigned int)(use_mct ? 1 : 0),
+            (unsigned int)(progression_order < 0 ? 0 : progression_order),
+            ratios,
+            n_ratios,
+            &out_buf,
+            &out_size
+        );
+    } else {
+        code = j2k_encode(
+            src,
+            (size_t)src_len,
+            (unsigned int)columns,
+            (unsigned int)rows,
+            (unsigned int)samples_per_pixel,
+            (unsigned int)bits_stored,
+            (unsigned int)(is_signed ? 1 : 0),
+            (unsigned int)colourspace,
+            (unsigned int)(use_mct ? 1 : 0),
+            ratios,
+            n_ratios,
+            codec,
+            &out_buf,
+            &out_size
+        );
+    }
     if (code != 0) {
         return code > 0 ? -code : GOOPENJPEG_ERR_DECODE;
     }
