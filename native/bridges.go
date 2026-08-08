@@ -123,7 +123,6 @@ func Version() (string, error) {
 	return string(buf[:n]), nil
 }
 
-// EncodeOptions configures JPEG 2000 encoding.
 type EncodeOptions struct {
 	Columns         int
 	Rows            int
@@ -133,6 +132,7 @@ type EncodeOptions struct {
 	ColourSpace     int
 	UseMCT          bool
 	Codec           int
+	ProgressionOrder int
 	// CompressionRatios empty => lossless.
 	CompressionRatios []float64
 }
@@ -178,6 +178,7 @@ func Encode(src []byte, opts EncodeOptions) ([]byte, error) {
 		ratiosPtr,
 		nrRates,
 		int32(opts.Codec),
+		int32(opts.ProgressionOrder),
 		&outputPtr,
 		&outputLen,
 	)
