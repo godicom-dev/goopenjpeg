@@ -192,6 +192,29 @@ the table — `js/wasm` and `wasip1/wasm` among them — so this stays true. Loa
 is lazy and never panics: a read-only or `noexec` `TMPDIR` also surfaces as an
 error from the first call.
 
+### What each platform costs your binary
+
+The six libraries total about 7.7 MB, but a binary only ever carries the one it
+can load — every `//go:embed` sits behind a per-platform build tag, so the other
+five are not compiled in:
+
+| target | embedded | added to the binary |
+|--------|----------|---------------------|
+| `linux/amd64` | `goopenjpeg_linux_amd64.so` | ~1.6 MB |
+| `linux/arm64` | `goopenjpeg_linux_arm64.so` | ~1.4 MB |
+| `darwin/amd64` | `goopenjpeg_darwin_amd64.dylib` | ~1.3 MB |
+| `darwin/arm64` | `goopenjpeg_darwin_arm64.dylib` | ~1.0 MB |
+| `windows/amd64` | `goopenjpeg_amd64.dll` | ~1.3 MB |
+| `windows/arm64` | `goopenjpeg_arm64.dll` | ~1.1 MB |
+| anything else | — | nothing |
+
+The `checks` CI job asserts that set per platform with `go list -f
+'{{.EmbedFiles}}'`, because a `libs/*` glob or a forgotten build tag would put
+all six into every binary and nothing else would notice.
+
+`go get` does download all six, since they live in one module — that cost is
+paid once in the module cache, not per build and not per user binary.
+
 ## Layout
 
 ```
@@ -214,7 +237,7 @@ go test ./...          # uses prebuilt libs in native/libs/
 make build-native      # optional: rebuild embedded OpenJPEG (requires CMake)
 ```
 
-CI (`build.yml`): cross-build + build-native → commit `native/libs/` on main → test → release on tags.
+CI (`build.yml`): checks (fmt, vet, embed set) + cross-build + build-native → commit `native/libs/` on main → test → release on tags.
 
 Tagged releases attach per-platform libraries to GitHub Releases.
 
