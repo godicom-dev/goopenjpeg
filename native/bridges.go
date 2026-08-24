@@ -36,6 +36,9 @@ var decodingErrors = map[int32]string{
 }
 
 func Decode(data []byte, codec int) (*DecodeResult, error) {
+	if err := ensureLoaded(); err != nil {
+		return nil, err
+	}
 	if len(data) == 0 {
 		return nil, errEmptyInput
 	}
@@ -79,6 +82,9 @@ func Decode(data []byte, codec int) (*DecodeResult, error) {
 }
 
 func GetParameters(data []byte, codec int) (*ImageParams, error) {
+	if err := ensureLoaded(); err != nil {
+		return nil, err
+	}
 	if len(data) == 0 {
 		return nil, errEmptyInput
 	}
@@ -111,6 +117,9 @@ func GetParameters(data []byte, codec int) (*ImageParams, error) {
 }
 
 func Version() (string, error) {
+	if err := ensureLoaded(); err != nil {
+		return "", err
+	}
 	buf := make([]byte, 64)
 	code := versionFn(unsafe.Pointer(&buf[0]), int32(len(buf)))
 	if code != 0 {
@@ -124,20 +133,23 @@ func Version() (string, error) {
 }
 
 type EncodeOptions struct {
-	Columns         int
-	Rows            int
-	SamplesPerPixel int
-	BitsStored      int
-	IsSigned        bool
-	ColourSpace     int
-	UseMCT          bool
-	Codec           int
+	Columns          int
+	Rows             int
+	SamplesPerPixel  int
+	BitsStored       int
+	IsSigned         bool
+	ColourSpace      int
+	UseMCT           bool
+	Codec            int
 	ProgressionOrder int
 	// CompressionRatios empty => lossless.
 	CompressionRatios []float64
 }
 
 func Encode(src []byte, opts EncodeOptions) ([]byte, error) {
+	if err := ensureLoaded(); err != nil {
+		return nil, err
+	}
 	if len(src) == 0 {
 		return nil, errEmptyInput
 	}

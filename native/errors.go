@@ -1,6 +1,14 @@
 package native
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+// ErrUnsupportedPlatform reports that this GOOS/GOARCH has no prebuilt native
+// library, so nothing can be decoded or encoded. Every entry point wraps it,
+// and the wrapped error names the platform. Test for it with errors.Is.
+var ErrUnsupportedPlatform = errors.New("goopenjpeg: no prebuilt native library for this platform")
 
 var errEmptyInput = fmt.Errorf("goopenjpeg: empty input data")
 

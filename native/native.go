@@ -1,11 +1,11 @@
 package native
 
 import (
+	"fmt"
 	"os"
 	"runtime"
+	"sync"
 	"unsafe"
-
-	"github.com/ebitengine/purego"
 )
 
 var (
@@ -31,6 +31,47 @@ var (
 	freeFn    func(p unsafe.Pointer)
 )
 
+// ensureLoaded extracts the embedded library and binds its entry points, once
+// per process, and reports the same result to every later caller.
+//
+// The work is deferred to the first call instead of running in init() so that
+// failure is an error the caller can handle rather than a panic during package
+// initialisation. Two failures are worth handling: a platform with no prebuilt
+// library, and a host whose temporary directory is read-only or mounted noexec.
+// Importing this package must stay safe in both cases, because anything that
+// imports goopenjpeg — godicom's pixels package, for one — would otherwise fail
+// to start even when it only ever touches uncompressed pixel data.
+var ensureLoaded = sync.OnceValue(loadNative)
+
+func loadNative() (err error) {
+	defer func() {
+		// bindSymbols panics on a missing symbol, which would otherwise surface
+		// from whichever call happened to be the first.
+		if r := recover(); r != nil {
+			err = fmt.Errorf("goopenjpeg: binding the native library failed: %v", r)
+		}
+	}()
+
+	if len(libData) == 0 {
+		return fmt.Errorf("%w (%s/%s)", ErrUnsupportedPlatform, runtime.GOOS, runtime.GOARCH)
+	}
+
+	f, err := os.CreateTemp("", "goopenjpeg-*."+libExt())
+	if err != nil {
+		return fmt.Errorf("goopenjpeg: creating a temp file for the native library failed: %w", err)
+	}
+	path := f.Name()
+	_ = f.Close()
+
+	handle, err := extractAndLoad(path)
+	if err != nil {
+		return fmt.Errorf("goopenjpeg: loading the native library failed: %w", err)
+	}
+
+	bindSymbols(handle)
+	return nil
+}
+
 func extractAndLoad(path string) (uintptr, error) {
 	if err := os.WriteFile(path, libData, 0o755); err != nil {
 		return 0, err
@@ -44,24 +85,6 @@ func extractAndLoad(path string) (uintptr, error) {
 		_ = os.Remove(path)
 	}
 	return handle, nil
-}
-
-func init() {
-	f, err := os.CreateTemp("", "goopenjpeg-*."+libExt())
-	if err != nil {
-		panic("goopenjpeg: failed to create temp file: " + err.Error())
-	}
-	path := f.Name()
-	_ = f.Close()
-	handle, err := extractAndLoad(path)
-	if err != nil {
-		panic("goopenjpeg: failed to load native library: " + err.Error())
-	}
-	purego.RegisterLibFunc(&decodeFn, uintptr(handle), "goopenjpeg_decode")
-	purego.RegisterLibFunc(&encodeFn, uintptr(handle), "goopenjpeg_encode")
-	purego.RegisterLibFunc(&getParamsFn, uintptr(handle), "goopenjpeg_get_parameters")
-	purego.RegisterLibFunc(&versionFn, uintptr(handle), "goopenjpeg_version")
-	purego.RegisterLibFunc(&freeFn, uintptr(handle), "goopenjpeg_free")
 }
 
 func libExt() string {

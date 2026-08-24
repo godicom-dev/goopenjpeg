@@ -175,6 +175,22 @@ func GetParameters(data []byte) (*Params, error)
 | macOS   |       | ✓     |
 | Linux   | ✓     | ✓     |
 
+Anywhere else this module still **builds** — it just cannot decode or encode.
+Every function returns an error wrapping `ErrUnsupportedPlatform` instead, so a
+program that imports `goopenjpeg` (or `godicom`, which does) keeps compiling and
+running on a platform with no prebuilt library, and only JPEG 2000 fails:
+
+```go
+img, err := goopenjpeg.Decode(data)
+if errors.Is(err, goopenjpeg.ErrUnsupportedPlatform) {
+	// no library for this GOOS/GOARCH; err names which one
+}
+```
+
+The `cross-build` CI job compiles the module for every platform in the second
+group, so this stays true. Loading is lazy and never panics: a read-only or
+`noexec` `TMPDIR` also surfaces as an error from the first call.
+
 ## Layout
 
 ```
@@ -197,7 +213,7 @@ go test ./...          # uses prebuilt libs in native/libs/
 make build-native      # optional: rebuild embedded OpenJPEG (requires CMake)
 ```
 
-CI (`build.yml`): build-native → commit `native/libs/` on main → test → release on tags.
+CI (`build.yml`): cross-build + build-native → commit `native/libs/` on main → test → release on tags.
 
 Tagged releases attach per-platform libraries to GitHub Releases.
 
