@@ -171,7 +171,7 @@ func GetParameters(data []byte) (*Params, error)
 
 | OS      | amd64 | arm64 |
 |---------|-------|-------|
-| Windows | ✓     |       |
+| Windows | ✓     | ✓     |
 | macOS   | ✓     | ✓     |
 | Linux   | ✓     | ✓     |
 
