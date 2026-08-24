@@ -172,7 +172,7 @@ func GetParameters(data []byte) (*Params, error)
 | OS      | amd64 | arm64 |
 |---------|-------|-------|
 | Windows | ✓     |       |
-| macOS   |       | ✓     |
+| macOS   | ✓     | ✓     |
 | Linux   | ✓     | ✓     |
 
 Anywhere else this module still **builds** — it just cannot decode or encode.
@@ -187,9 +187,10 @@ if errors.Is(err, goopenjpeg.ErrUnsupportedPlatform) {
 }
 ```
 
-The `cross-build` CI job compiles the module for every platform in the second
-group, so this stays true. Loading is lazy and never panics: a read-only or
-`noexec` `TMPDIR` also surfaces as an error from the first call.
+The `cross-build` CI job compiles the module for a spread of platforms outside
+the table — `js/wasm` and `wasip1/wasm` among them — so this stays true. Loading
+is lazy and never panics: a read-only or `noexec` `TMPDIR` also surfaces as an
+error from the first call.
 
 ## Layout
 
