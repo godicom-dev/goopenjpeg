@@ -7,12 +7,12 @@ import (
 
 // Image holds decoded pixel data in native precision, planar-interleaved (DICOM order).
 type Image struct {
-	Pixels     []byte
-	Width      int
-	Height     int
-	Components int
-	Precision  int
-	IsSigned   bool
+	Pixels      []byte
+	Width       int
+	Height      int
+	Components  int
+	Precision   int
+	IsSigned    bool
 	ColourSpace int
 }
 
@@ -26,8 +26,8 @@ type Params struct {
 	ColourSpace int
 }
 
-func (p *Params) Rows() int        { return p.Height }
-func (p *Params) Columns() int     { return p.Width }
+func (p *Params) Rows() int         { return p.Height }
+func (p *Params) Columns() int      { return p.Width }
 func (p *Params) NrComponents() int { return p.Components }
 
 func (img *Image) BytesPerSample() int {
